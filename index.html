@@ -40,7 +40,7 @@ footer{text-align:center;color:#666;font-size:9px;letter-spacing:.16em;padding:3
 <nav><button class="active" id="homeNav">藏品</button><button id="searchNav">找图片</button><button id="addNav">添加记录</button><button id="aboutNav">关于</button></nav>
 <dialog id="imageSearchDialog"><div class="modalhead"><h3>DISCOVER IMAGES / 搜索图片</h3><button type="button" class="x" id="closeImageSearch">×</button></div>
 <form id="imageSearchForm"><div class="toolbar"><div class="search"><input id="imageQuery" type="search" required placeholder="输入关键词，例如：海边、建筑、猫…"></div><button type="submit" id="imageSearchButton">搜索</button></div></form>
-<p class="search-hint">图片来自 Wikimedia Commons。收藏时会保留作者、原始页面和许可信息；请按每张图片的许可条件使用。</p>
+<p class="search-hint">支持风景、人物、街拍、动物、植物、建筑、汽车、科技等各种主题。已调整为真实照片优先，并尽量过滤画作、插画、海报和示意图。图片来自 Wikimedia Commons；收藏时保留作者、原始页面和许可信息。</p>
 <div id="imageSearchStatus" class="search-hint">输入关键词，开始寻找灵感。</div><section id="imageSearchResults" class="search-results"></section>
 </dialog>
 <dialog id="editor"><form id="entryForm"><div class="modalhead"><h3>NEW ARCHIVE ENTRY</h3><button type="button" class="x" id="close">×</button></div>
@@ -74,7 +74,8 @@ $('imageSearchForm').onsubmit=async e=>{
  const status=$('imageSearchStatus'),results=$('imageSearchResults'),btn=$('imageSearchButton');
  status.textContent='正在搜索图片…';results.innerHTML='';btn.disabled=true;
  try{
-  const api='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(query+' filetype:bitmap')+'&gsrnamespace=6&gsrlimit=18&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=640&format=json&origin=*';
+  const searchTerms=query+' filetype:bitmap -drawing -painting -illustration -poster -diagram -logo';
+  const api='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(searchTerms)+'&gsrnamespace=6&gsrlimit=40&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=640&format=json&origin=*';
   const response=await fetch(api);if(!response.ok)throw new Error('请求失败');
   const data=await response.json();const pages=Object.values(data.query?.pages||{});
   if(!pages.length){status.textContent='没有找到图片，试试更简单的关键词。';return}
