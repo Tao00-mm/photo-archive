@@ -1,0 +1,9 @@
+{
+  "name": "PHOTO ARCHIVE",
+  "short_name": "PHOTO ARCHIVE",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#101010",
+  "theme_color": "#101010",
+  "description": "个人视觉灵感收藏与整理"
+}
