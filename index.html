@@ -46,6 +46,13 @@ footer{text-align:center;color:#666;font-size:9px;letter-spacing:.16em;padding:3
 <div class="field"><label for="instagramPostUrl">保存 Instagram 帖子链接</label><input id="instagramPostUrl" type="url" placeholder="粘贴 Instagram 帖子或 Reels 链接"></div>
 <button type="button" class="ghost" id="saveInstagramLink" style="width:100%">收藏这个链接到档案</button>
 </section>
+<section style="border:1px solid #444;padding:13px;margin:0 0 16px">
+<div class="eyebrow">XIAOHONGSHU / 小红书</div>
+<p class="search-hint">输入关键词后打开小红书网页版搜索。平台可能要求你自行登录；这里不会读取账号，也不会自动抓取小红书图片。</p>
+<form id="xiaohongshuSearchForm"><div class="toolbar"><div class="search"><input id="xiaohongshuQuery" type="search" placeholder="例如：日系穿搭、家居灵感、旅行摄影…"></div><button type="submit">打开搜索</button></div></form>
+<div class="field"><label for="xiaohongshuPostUrl">保存小红书笔记链接</label><input id="xiaohongshuPostUrl" type="url" placeholder="粘贴小红书笔记链接或分享短链接"></div>
+<button type="button" class="ghost" id="saveXiaohongshuLink" style="width:100%">收藏这个链接到档案</button>
+</section>
 <form id="imageSearchForm"><div class="toolbar"><div class="search"><input id="imageQuery" type="search" required placeholder="输入关键词，例如：海边、建筑、猫…"></div><button type="submit" id="imageSearchButton">搜索</button></div></form>
 <p class="search-hint">支持风景、人物、街拍、动物、植物、建筑、汽车、科技等各种主题。已调整为真实照片优先，并尽量过滤画作、插画、海报和示意图。图片来自 Wikimedia Commons；收藏时保留作者、原始页面和许可信息。</p>
 <div id="imageSearchStatus" class="search-hint">输入关键词，开始寻找灵感。</div><section id="imageSearchResults" class="search-results"></section>
@@ -91,6 +98,25 @@ $('saveInstagramLink').onclick=()=>{
  persist();$('instagramPostUrl').value='';alert('已收藏到你的档案。');
 };
 
+$('xiaohongshuSearchForm').onsubmit=e=>{
+ e.preventDefault();
+ const q=$('xiaohongshuQuery').value.trim();if(!q)return;
+ const url='https://www.xiaohongshu.com/search_result?keyword='+encodeURIComponent(q);
+ window.open(url,'_blank','noopener');
+};
+$('saveXiaohongshuLink').onclick=()=>{
+ const url=$('xiaohongshuPostUrl').value.trim();
+ if(!url)return alert('请先粘贴小红书笔记链接。');
+ try{
+  const parsed=new URL(url);
+  const host=parsed.hostname.toLowerCase();
+  if(host!=='xiaohongshu.com'&&!host.endsWith('.xiaohongshu.com')&&host!=='xhslink.com'&&!host.endsWith('.xhslink.com'))throw new Error('invalid');
+ }catch{return alert('请粘贴有效的小红书笔记链接或分享短链接。')}
+ const title=prompt('给这条小红书收藏起个标题：','小红书收藏');
+ if(title===null)return;
+ entries.unshift({id:Date.now().toString(),kind:'链接',title:title.trim()||'小红书收藏',creator:'小红书',url,image:'',note:'来源：小红书'});
+ persist();$('xiaohongshuPostUrl').value='';alert('已收藏到你的档案。');
+};
 $('closeImageSearch').onclick=()=>imageSearchDialog.close();
 $('imageSearchForm').onsubmit=async e=>{
  e.preventDefault();
