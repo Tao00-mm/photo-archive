@@ -39,6 +39,13 @@ footer{text-align:center;color:#666;font-size:9px;letter-spacing:.16em;padding:3
 </main>
 <nav><button class="active" id="homeNav">藏品</button><button id="searchNav">找图片</button><button id="addNav">添加记录</button><button id="aboutNav">关于</button></nav>
 <dialog id="imageSearchDialog"><div class="modalhead"><h3>DISCOVER IMAGES / 搜索图片</h3><button type="button" class="x" id="closeImageSearch">×</button></div>
+<section style="border:1px solid #444;padding:13px;margin:0 0 16px">
+<div class="eyebrow">INSTAGRAM / INS</div>
+<p class="search-hint">输入关键词后，会打开 Instagram 的搜索页面。平台可能要求你自行登录；这里不会读取你的账号，也不会自动抓取 Instagram 图片。</p>
+<form id="instagramSearchForm"><div class="toolbar"><div class="search"><input id="instagramQuery" type="search" placeholder="例如：东京街拍、海边日落…"></div><button type="submit">打开搜索</button></div></form>
+<div class="field"><label for="instagramPostUrl">保存 Instagram 帖子链接</label><input id="instagramPostUrl" type="url" placeholder="粘贴 Instagram 帖子或 Reels 链接"></div>
+<button type="button" class="ghost" id="saveInstagramLink" style="width:100%">收藏这个链接到档案</button>
+</section>
 <form id="imageSearchForm"><div class="toolbar"><div class="search"><input id="imageQuery" type="search" required placeholder="输入关键词，例如：海边、建筑、猫…"></div><button type="submit" id="imageSearchButton">搜索</button></div></form>
 <p class="search-hint">支持风景、人物、街拍、动物、植物、建筑、汽车、科技等各种主题。已调整为真实照片优先，并尽量过滤画作、插画、海报和示意图。图片来自 Wikimedia Commons；收藏时保留作者、原始页面和许可信息。</p>
 <div id="imageSearchStatus" class="search-hint">输入关键词，开始寻找灵感。</div><section id="imageSearchResults" class="search-results"></section>
@@ -67,6 +74,23 @@ $('grid').onclick=e=>{const b=e.target.closest('[data-delete]');if(b&&confirm('�
 $('aboutNav').onclick=()=>alert('PHOTO ARCHIVE\\n个人视觉灵感收藏。记录保存在当前浏览器设备中。');$('homeNav').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
 const imageSearchDialog=$('imageSearchDialog');
 $('searchNav').onclick=()=>{imageSearchDialog.showModal();$('imageQuery').focus()};
+$('instagramSearchForm').onsubmit=e=>{
+ e.preventDefault();
+ const q=$('instagramQuery').value.trim();if(!q)return;
+ const url='https://www.instagram.com/explore/search/keyword/?q='+encodeURIComponent(q);
+ window.open(url,'_blank','noopener');
+};
+$('saveInstagramLink').onclick=()=>{
+ const url=$('instagramPostUrl').value.trim();
+ if(!url)return alert('请先粘贴 Instagram 帖子链接。');
+ try{const parsed=new URL(url);if(parsed.hostname!=='instagram.com'&&!parsed.hostname.endsWith('.instagram.com'))throw new Error('invalid');}
+ catch{return alert('请粘贴有效的 Instagram 链接。')}
+ const title=prompt('给这条 Instagram 收藏起个标题：','Instagram 收藏');
+ if(title===null)return;
+ entries.unshift({id:Date.now().toString(),kind:'链接',title:title.trim()||'Instagram 收藏',creator:'Instagram',url,image:'',note:'来源：Instagram'});
+ persist();$('instagramPostUrl').value='';alert('已收藏到你的档案。');
+};
+
 $('closeImageSearch').onclick=()=>imageSearchDialog.close();
 $('imageSearchForm').onsubmit=async e=>{
  e.preventDefault();
