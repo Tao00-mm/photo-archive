@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PHOTO ARCHIVE">
+<link rel="manifest" href="./manifest.json">
+<title>PHOTO ARCHIVE — 视觉收藏</title>
+<style>
+:root{color-scheme:dark;--bg:#101010;--panel:#191919;--line:#333;--muted:#929292;--white:#f4f2ed}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;letter-spacing:.01em}
+header{padding:26px 22px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#101010f2;backdrop-filter:blur(16px);z-index:3}
+.brand{font-size:12px;letter-spacing:.24em;color:#aaa}.top{display:flex;justify-content:space-between;align-items:center;margin-top:9px}.top h1{font-size:25px;font-weight:500;letter-spacing:.08em;margin:0}.count{font-size:11px;color:var(--muted);letter-spacing:.12em}
+main{max-width:900px;margin:auto;padding:24px 20px 110px}.intro{padding:18px 0 26px}.eyebrow{font-size:10px;letter-spacing:.2em;color:var(--muted)}.intro h2{font-size:clamp(30px,8vw,54px);font-weight:400;line-height:1.08;letter-spacing:-.045em;margin:13px 0}.intro p{color:#aaa;font-size:13px;line-height:1.8;max-width:440px}
+.toolbar{display:flex;gap:9px;margin:12px 0 18px}.search{flex:1;min-width:0}.search,input,textarea,select{font:inherit}.search input,.field input,.field textarea,.field select{width:100%;background:#191919;border:1px solid #383838;color:var(--white);padding:13px 14px;border-radius:2px;outline:none}.search input:focus,.field input:focus,.field textarea:focus{border-color:#aaa}
+button{background:var(--white);color:#111;border:0;border-radius:2px;padding:12px 16px;font-weight:600;font-size:12px;letter-spacing:.08em}button.ghost{background:transparent;color:var(--white);border:1px solid #555}
+.filters{display:flex;gap:8px;overflow:auto;padding:2px 0 16px}.chip{white-space:nowrap;border:1px solid #444;background:transparent;color:#aaa;padding:8px 12px;font-size:10px}.chip.active{background:var(--white);color:#111;border-color:var(--white)}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:17px 0 14px}.sectionhead h3{font-size:11px;letter-spacing:.18em;font-weight:500;margin:0}.sectionhead span{font-size:10px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{background:var(--panel);border:1px solid #292929;min-width:0}.visual{height:150px;background:linear-gradient(145deg,#292929,#111);display:flex;align-items:center;justify-content:center;color:#666;font-size:10px;letter-spacing:.18em;overflow:hidden}.visual img{width:100%;height:100%;object-fit:cover}.details{padding:13px}.kind{font-size:9px;color:#aaa;letter-spacing:.16em}.details h4{font-size:15px;font-weight:500;margin:8px 0;overflow-wrap:anywhere}.details p{font-size:11px;color:#999;line-height:1.6;margin:0 0 12px;overflow-wrap:anywhere}.cardfoot{display:flex;justify-content:space-between;align-items:center;gap:8px}.cardfoot a{color:#ddd;font-size:10px;text-decoration:none;border-bottom:1px solid #777;padding-bottom:3px}.del{background:none;color:#888;padding:3px;font-size:10px}
+.empty{padding:38px 10px;text-align:center;color:#888;font-size:12px;line-height:1.8;border:1px dashed #383838}
+nav{position:fixed;bottom:0;left:0;right:0;background:#111f;border-top:1px solid #333;backdrop-filter:blur(18px);display:flex;justify-content:space-around;padding:12px 12px calc(12px + env(safe-area-inset-bottom));z-index:4}nav button{background:none;color:#aaa;padding:8px 12px;font-size:10px;font-weight:400}nav button.active{color:#fff}
+dialog{background:#171717;color:var(--white);border:1px solid #444;width:min(92vw,480px);padding:22px}dialog::backdrop{background:#000b}.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.modalhead h3{font-size:15px;font-weight:500;letter-spacing:.12em}.x{background:none;color:#aaa;font-size:20px;padding:0}.field{margin:12px 0}.field label{display:block;color:#aaa;font-size:10px;letter-spacing:.1em;margin-bottom:7px}.field textarea{min-height:76px;resize:vertical}.actions{display:flex;gap:8px;margin-top:18px}.actions button{flex:1}
+footer{text-align:center;color:#666;font-size:9px;letter-spacing:.16em;padding:36px 0}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.visual{height:190px}main{padding-top:38px}.intro{padding:28px 0 38px}}
+</style>
+</head>
+<body>
+<header><div class="brand">PERSONAL VISUAL LIBRARY</div><div class="top"><h1>PHOTO ARCHIVE</h1><div class="count" id="total">00 ITEMS</div></div></header>
+<main>
+<section class="intro"><div class="eyebrow">COLLECT · CURATE · REMEMBER</div><h2>A space for<br>visual inspiration.</h2><p>收藏打动你的影像、摄影师与灵感链接。建立属于自己的视觉档案。</p></section>
+<div class="toolbar"><div class="search"><input id="search" type="search" placeholder="搜索标题、摄影师、备注…"></div><button id="add">＋ 添加</button></div>
+<div class="filters" id="filters"><button class="chip active" data-kind="全部">全部</button><button class="chip" data-kind="作品">作品</button><button class="chip" data-kind="摄影师">摄影师</button><button class="chip" data-kind="链接">链接</button></div>
+<div class="sectionhead"><h3>YOUR COLLECTION</h3><span id="shown">0 RECORDS</span></div>
+<section class="grid" id="grid"></section>
+<footer>PHOTO ARCHIVE · YOUR PERSONAL COLLECTION</footer>
+</main>
+<nav><button class="active" id="homeNav">藏品</button><button id="addNav">添加记录</button><button id="aboutNav">关于</button></nav>
+<dialog id="editor"><form id="entryForm"><div class="modalhead"><h3>NEW ARCHIVE ENTRY</h3><button type="button" class="x" id="close">×</button></div>
+<div class="field"><label for="kind">TYPE / 类型</label><select id="kind"><option>作品</option><option>摄影师</option><option>链接</option></select></div>
+<div class="field"><label for="title">TITLE / 标题 *</label><input id="title" required maxlength="100" placeholder="为这份灵感命名"></div>
+<div class="field"><label for="creator">PHOTOGRAPHER / 摄影师</label><input id="creator" maxlength="80" placeholder="摄影师或创作者"></div>
+<div class="field"><label for="url">LINK / 网页链接</label><input id="url" type="url" placeholder="https://…"></div>
+<div class="field"><label for="image">IMAGE URL / 图片地址（可选）</label><input id="image" type="url" placeholder="https://…"></div>
+<div class="field"><label for="note">NOTES / 灵感备注</label><textarea id="note" maxlength="500" placeholder="记录你喜欢它的原因…"></textarea></div>
+<div class="actions"><button type="button" class="ghost" id="cancel">取消</button><button type="submit">保存到档案</button></div>
+</form></dialog>
+<script>
+const KEY='photo-archive-v1';let entries=[];let active='全部';
+try{entries=JSON.parse(localStorage.getItem(KEY)||'[]')}catch{entries=[]}
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem(KEY,JSON.stringify(entries));render()}
+function safe(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){const q=$('search').value.trim().toLowerCase();const list=entries.filter(e=>(active==='全部'||e.kind===active)&&[e.title,e.creator,e.note,e.kind].join(' ').toLowerCase().includes(q));$('total').textContent=String(entries.length).padStart(2,'0')+' ITEMS';$('shown').textContent=list.length+' RECORDS';$('grid').innerHTML=list.length?list.map(e=>'<article class="card"><div class="visual">'+(e.image?'<img loading="lazy" src="'+safe(e.image)+'" alt="">':'PHOTO ARCHIVE')+'</div><div class="details"><div class="kind">'+safe(e.kind.toUpperCase())+'</div><h4>'+safe(e.title)+'</h4><p>'+safe([e.creator,e.note].filter(Boolean).join(' · '))+'</p><div class="cardfoot">'+(e.url?'<a href="'+safe(e.url)+'" target="_blank" rel="noopener">OPEN LINK ↗</a>':'<span></span>')+'<button class="del" data-delete="'+e.id+'">删除</button></div></div></article>').join(''):'<div class="empty" style="grid-column:1/-1">这里还很安静。<br>添加第一份灵感，开始建立你的视觉档案。</div>'}
+function openEditor(){$('editor').showModal()}
+$('add').onclick=openEditor;$('addNav').onclick=openEditor;$('close').onclick=$('cancel').onclick=()=>$('editor').close();$('search').oninput=render;
+$('filters').onclick=e=>{const b=e.target.closest('button[data-kind]');if(!b)return;active=b.dataset.kind;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===b));render()};
+$('entryForm').onsubmit=e=>{e.preventDefault();entries.unshift({id:Date.now().toString(),kind:$('kind').value,title:$('title').value.trim(),creator:$('creator').value.trim(),url:$('url').value.trim(),image:$('image').value.trim(),note:$('note').value.trim()});persist();e.target.reset();$('editor').close()};
+$('grid').onclick=e=>{const b=e.target.closest('[data-delete]');if(b&&confirm('确定删除这条记录？')){entries=entries.filter(x=>x.id!==b.dataset.delete);persist()}};
+$('aboutNav').onclick=()=>alert('PHOTO ARCHIVE\n个人视觉灵感收藏。记录保存在当前浏览器设备中。');$('homeNav').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();
+</script>
+</body></html>
